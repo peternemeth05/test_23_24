@@ -14,7 +14,7 @@ public class PatientPanel extends JPanel {
     // Details of patient.Patient
     // Image of MRI ()
     // Details of BP
-    JPanel patientPanel = new JPanel();
+
     Patient patient;
 
 
@@ -30,17 +30,35 @@ public class PatientPanel extends JPanel {
         // --- PATIENT IMAGE ---
         JLabel patientImage = new JLabel();
         patientImage.setBackground(Color.WHITE);
+        patientImage.setOpaque(true);
         patientImage.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
         URL patientImageURL = null;
         try {
+            URL url = new URL(patient.getPictureURL());
 
-            patientImageURL = new URL(patient.getPictureURL());
-        } catch (MalformedURLException e){
-            System.out.println(e.getMessage());
+            // 1. Open the connection manually
+            java.net.URLConnection connection = url.openConnection();
+
+            // 2. Set the User-Agent to look like a regular web browser
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+
+            // 3. Read the image stream using ImageIO (requires: import javax.imageio.ImageIO;)
+            Image image = javax.imageio.ImageIO.read(connection.getInputStream());
+
+            if (image != null) {
+                // Success! Set the icon
+                patientImage.setIcon(new ImageIcon(image));
+            } else {
+                System.out.println("Server returned no image data");
+                patientImage.setText("Image Missing");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace(); // This will print the ACTUAL error (e.g., 403 Forbidden)
+            patientImage.setText("Load Error");
         }
-        patientImage.setIcon(new ImageIcon(patientImageURL));
-
         this.add(patientImage);
+
 
         // --- PATIENT DETAILS ---
         JLabel patientDetails = new JLabel();
@@ -49,18 +67,39 @@ public class PatientPanel extends JPanel {
         patientDetails.setText("<html>Name: "+ patient.getName()+"<br>Age: "+ patient.getAge() +"</html>");
         this.add(patientDetails);
 
+
         // --- MRI IMAGE ---
         JLabel mriImage = new JLabel();
         mriImage.setBackground(Color.WHITE);
         mriImage.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
         URL mriImageURL = null;
         try {
-            mriImageURL = new URL(patient.getMRIImageURL());
-        } catch (MalformedURLException e){
-            System.out.println(e.getMessage());
+            URL url = new URL(patient.getMRIImageURL());
+
+            // 1. Open the connection manually
+            java.net.URLConnection connection = url.openConnection();
+
+            // 2. Set the User-Agent to look like a regular web browser
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+
+            // 3. Read the image stream using ImageIO (requires: import javax.imageio.ImageIO;)
+            Image image = javax.imageio.ImageIO.read(connection.getInputStream());
+
+            if (image != null) {
+                // Success! Set the icon
+                mriImage.setIcon(new ImageIcon(image));
+            } else {
+                System.out.println("Server returned no image data");
+                mriImage.setText("Image Missing");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace(); // This will print the ACTUAL error (e.g., 403 Forbidden)
+            mriImage.setText("Load Error");
         }
-        mriImage.setIcon(new ImageIcon(mriImageURL));
+
         this.add(mriImage);
+
 
         // --- BP DETAILS ---
         JLabel bpDetails = new JLabel();
